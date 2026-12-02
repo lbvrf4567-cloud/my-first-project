@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>body{margin:0}svg{display:block;font-family:"FreeSerif","Liberation Serif",serif}</style></head><body>
+<svg id="war" width="1000" height="1100" viewBox="0 0 1000 1100">
+  <defs>
+    <pattern id="m" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#f4f3ef"/>
+      <path d="M1 15 V1 H15 V12 H5 V5 H11 V8" fill="none" stroke="#111" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="k" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#111"/><circle cx="5" cy="5" r="1.6" fill="#f4f3ef"/>
+    </pattern>
+    <pattern id="p" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f4f3ef"/><path d="M0 4 H8" stroke="#111" stroke-width="2.4"/>
+    </pattern>
+    <radialGradient id="sw"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <!-- symbole -->
+    <g id="waza" stroke="#111" stroke-width="2">
+      <path d="M-15 -40 Q-28 -10 -18 10 Q-30 30 -12 45 L12 45 Q30 30 18 10 Q28 -10 15 -40 Z" fill="url(#m)"/>
+      <path d="M-22 5 Q0 12 22 5 L24 18 Q0 25 -24 18 Z" fill="url(#k)"/>
+      <ellipse cx="0" cy="-40" rx="15" ry="4" fill="#000"/>
+    </g>
+    <g id="sandal" stroke="#111" stroke-width="2" fill="#f4f3ef">
+      <ellipse cx="0" cy="0" rx="26" ry="10"/><path d="M-18 -2 Q0 -22 18 -2 M-12 -4 Q0 -14 12 -4" fill="none"/>
+    </g>
+    <g id="szata" stroke="#111" stroke-width="2">
+      <path d="M-30 -50 L-55 -35 L-62 5 L-46 8 L-38 -20 L-40 50 Q0 60 40 50 L38 -20 L46 8 L62 5 L55 -35 L30 -50 Q0 -58 -30 -50 Z" fill="url(#p)"/>
+      <path d="M-39 30 Q0 40 39 30 L40 50 Q0 60 -40 50 Z" fill="url(#k)"/>
+      <ellipse cx="0" cy="-51" rx="16" ry="5" fill="#000"/>
+    </g>
+  </defs>
+  <rect width="1000" height="1100" fill="#e8e8e6"/>
+  <text x="40" y="52" font-size="30" fill="#111">Ilustracja — warianty szkiców</text>
+  <text x="40" y="80" font-size="16" fill="#555">św. Augustyn, Wyznania X, 34 · „pokusy dla oczu”</text>
+
+  <!-- ramki -->
+  <g fill="none" stroke="#111" stroke-width="1">
+    <rect x="40" y="100" width="450" height="450"/><rect x="510" y="100" width="450" height="450"/>
+    <rect x="40" y="570" width="450" height="450"/><rect x="510" y="570" width="450" height="450"/>
+  </g>
+
+  <!-- A. CZŁOWIEK-NACZYNIE -->
+  <g transform="translate(265 320)">
+    <path d="M-70 -170 Q-130 -60 -95 20 Q-140 110 -60 180 L60 180 Q140 110 95 20 Q130 -60 70 -170 Z" fill="url(#m)" stroke="#111" stroke-width="3"/>
+    <path d="M-100 10 Q0 35 100 10 L106 50 Q0 75 -106 50 Z" fill="url(#k)" stroke="#111" stroke-width="3"/>
+    <ellipse cx="0" cy="-170" rx="70" ry="14" fill="#000"/>
+    <!-- pęknięcie: w środku pustka -->
+    <path d="M10 -150 L-15 -100 L18 -60 L-20 -10 L15 40 L-10 100 L30 100 L50 40 L20 -10 L58 -60 L28 -100 L45 -150 Z" fill="#000"/>
+    <circle cx="25" cy="20" r="3" fill="#fff"/>
+  </g>
+  <text x="55" y="518" font-size="17" fill="#111"><tspan font-weight="bold">A. Człowiek-naczynie</tspan></text><text x="55" y="538" font-size="15" fill="#444">ozdobny z zewnątrz, pusty w środku</text>
+
+  <!-- B. ODWRÓCONA HIERARCHIA -->
+  <g>
+    <circle cx="735" cy="160" r="14" fill="url(#sw)"/><circle cx="735" cy="160" r="2" fill="#111"/>
+    <use href="#waza" transform="translate(600 300) scale(1.6)"/>
+    <use href="#szata" transform="translate(735 330) scale(1.7)"/>
+    <use href="#waza" transform="translate(880 310) scale(1.5)"/>
+    <use href="#sandal" transform="translate(580 440) scale(1.5)"/>
+    <use href="#waza" transform="translate(660 430) scale(1.3)"/>
+    <use href="#szata" transform="translate(800 440) scale(1.2)"/>
+    <use href="#sandal" transform="translate(900 450) scale(1.4)"/>
+    <use href="#waza" transform="translate(730 455) scale(1.0)"/>
+  </g>
+  <text x="525" y="518" font-size="17" fill="#111"><tspan font-weight="bold">B. Hierarchia</tspan></text><text x="525" y="538" font-size="15" fill="#444">rzeczy zasłaniają ledwo widoczne światło</text>
+
+  <!-- C. ODŚRODKOWO -->
+  <g>
+    <!-- pusta sylwetka człowieka -->
+    <g fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 5">
+      <circle cx="265" cy="725" r="26"/>
+      <path d="M225 840 Q225 765 265 760 Q305 765 305 840 L295 920 L235 920 Z"/>
+    </g>
+    <!-- rzeczy uciekają na zewnątrz -->
+    <g stroke="#111" stroke-width="1.5">
+      <path d="M215 760 L140 700 M315 760 L390 690 M230 880 L145 915 M300 880 L390 895 M265 690 L265 620" />
+    </g>
+    <use href="#waza" transform="translate(110 680) scale(0.9) rotate(-25)"/>
+    <use href="#szata" transform="translate(420 660) scale(0.7) rotate(20)"/>
+    <use href="#sandal" transform="translate(115 920) scale(1.1) rotate(-15)"/>
+    <use href="#waza" transform="translate(420 900) scale(0.9) rotate(30)"/>
+    <use href="#sandal" transform="translate(265 600) scale(0.8)"/>
+  </g>
+  <text x="55" y="988" font-size="17" fill="#111"><tspan font-weight="bold">C. Odśrodkowo</tspan></text><text x="55" y="1008" font-size="15" fill="#444">„rzucają się w świat zewnętrzny”</text>
+
+  <!-- D. OKO -->
+  <g transform="translate(735 790)">
+    <path d="M-190 0 Q0 -150 190 0 Q0 150 -190 0 Z" fill="#f4f3ef" stroke="#111" stroke-width="3"/>
+    <circle r="95" fill="url(#m)" stroke="#111" stroke-width="3"/>
+    <use href="#waza" transform="translate(-55 -5) scale(0.6)"/>
+    <use href="#waza" transform="translate(55 -5) scale(0.6)"/>
+    <use href="#sandal" transform="translate(0 65) scale(0.7)"/>
+    <circle r="36" fill="#000"/>
+    <circle cx="10" cy="-8" r="2.5" fill="#fff"/>
+  </g>
+  <text x="525" y="988" font-size="17" fill="#111"><tspan font-weight="bold">D. Oko</tspan></text><text x="525" y="1008" font-size="15" fill="#444">tęczówka pełna rzeczy, światło zgubione w źrenicy</text>
+
+  <text x="40" y="1065" font-size="15" fill="#555">Szkice koncepcyjne · technika docelowa: tusz / linoryt / kolaż z wycinków tkanin i ornamentów</text>
+</svg>
+</body></html>
