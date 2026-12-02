@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#888}
+svg{display:block;margin:0 0 20px 0;font-family:"FreeSerif","Liberation Serif",serif}
+</style></head><body>
+
+<!-- ============ PLANSZA 2: ILUSTRACJA ============ -->
+<svg id="ilu" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <pattern id="meander" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#f4f3ef"/>
+      <path d="M2 22 V2 H22 V18 H8 V8 H16 V12" fill="none" stroke="#111" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="kropki" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#111"/>
+      <circle cx="7" cy="7" r="2.2" fill="#f4f3ef"/>
+    </pattern>
+    <pattern id="paski" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#f4f3ef"/>
+      <path d="M0 5 H10" stroke="#111" stroke-width="3"/>
+    </pattern>
+    <radialGradient id="swiatlo">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0.25" stop-color="#fff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1000" fill="#e8e8e6"/>
+
+  <!-- maleńkie światło: "Ten", którego opuszczają -->
+  <circle cx="120" cy="110" r="40" fill="url(#swiatlo)"/>
+  <circle cx="120" cy="110" r="4" fill="#111"/>
+
+  <!-- cień na podłodze -->
+  <ellipse cx="480" cy="842" rx="300" ry="22" fill="#111" opacity="0.12"/>
+
+  <!-- SZATA: stoi, jakby ktoś w niej był, ale nikogo nie ma -->
+  <g stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <!-- rękawy -->
+    <path d="M385 255 L290 300 L250 470 L318 482 L350 345 Z" fill="url(#paski)"/>
+    <path d="M575 255 L670 300 L710 470 L642 482 L610 345 Z" fill="url(#paski)"/>
+    <!-- korpus -->
+    <path d="M385 255 Q480 230 575 255 L612 350 L660 760 Q480 790 300 760 L348 350 Z" fill="url(#meander)"/>
+    <!-- bordiura u dołu -->
+    <path d="M306 712 Q480 742 654 712 L660 760 Q480 790 300 760 Z" fill="url(#kropki)"/>
+    <!-- pas -->
+    <path d="M345 420 Q480 440 615 420 L618 452 Q480 472 342 452 Z" fill="url(#kropki)"/>
+  </g>
+  <!-- PUSTKA: otwór szyi i rękawów -> czarna dziura zamiast ciała -->
+  <ellipse cx="480" cy="250" rx="62" ry="16" fill="#000"/>
+  <ellipse cx="284" cy="476" rx="35" ry="10" fill="#000" transform="rotate(10 284 476)"/>
+  <ellipse cx="676" cy="476" rx="35" ry="10" fill="#000" transform="rotate(-10 676 476)"/>
+
+  <!-- SANDAŁY: puste, stoją tam, gdzie powinny być stopy -->
+  <g stroke="#111" stroke-width="3" fill="#f4f3ef">
+    <ellipse cx="430" cy="820" rx="34" ry="14"/>
+    <ellipse cx="530" cy="820" rx="34" ry="14"/>
+    <path d="M405 816 Q430 790 455 816" fill="none"/>
+    <path d="M412 812 Q430 798 448 812" fill="none"/>
+    <path d="M505 816 Q530 790 555 816" fill="none"/>
+    <path d="M512 812 Q530 798 548 812" fill="none"/>
+  </g>
+
+  <!-- WAZA: nadmiar ornamentu -->
+  <g stroke="#111" stroke-width="3">
+    <path d="M790 560 Q760 600 770 650 Q745 720 800 800 L880 800 Q935 720 910 650 Q920 600 890 560 Z" fill="url(#meander)"/>
+    <path d="M772 650 Q840 668 908 650 L912 690 Q840 708 768 690 Z" fill="url(#kropki)"/>
+    <path d="M800 800 L880 800 L872 830 L808 830 Z" fill="#111"/>
+    <path d="M790 560 Q840 548 890 560 L884 540 Q840 530 796 540 Z" fill="url(#paski)"/>
+    <path d="M776 600 Q730 610 750 660" fill="none"/>
+    <path d="M904 600 Q950 610 930 660" fill="none"/>
+  </g>
+  <ellipse cx="840" cy="540" rx="44" ry="8" fill="#000"/>
+
+  <!-- podpis -->
+  <text x="60" y="925" font-size="22" fill="#111" font-style="italic">foras sequentes quod faciunt, intus relinquentes a quo facti sunt</text>
+  <text x="60" y="955" font-size="16" fill="#555">„…rzucają się za nimi w świat zewnętrzny, a w głębi duszy opuszczają Tego, przez którego zostali stworzeni” — św. Augustyn, Wyznania X, 34</text>
+</svg>
+
+<!-- ============ PLANSZA 3: KOMPOZYCJA PRZESTRZENNA ============ -->
+<svg id="prz" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <pattern id="zloto" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#c9a24a"/>
+      <path d="M2 18 V2 H18 V14 H7 V7 H13" fill="none" stroke="#6b4f12" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="glina" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#9c6b4a"/>
+      <circle cx="3" cy="4" r="1" fill="#7a4f33"/><circle cx="9" cy="9" r="1.2" fill="#7a4f33"/>
+    </pattern>
+    <pattern id="przekroj" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#e8e8e6"/><path d="M0 0 V8" stroke="#111" stroke-width="1.5"/>
+    </pattern>
+    <radialGradient id="led">
+      <stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="gr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#111"/></marker>
+  </defs>
+  <rect width="1000" height="1000" fill="#e8e8e6"/>
+
+  <text x="60" y="80" font-size="34" fill="#111">Kompozycja przestrzenna — „Naczynie”</text>
+  <text x="60" y="112" font-size="18" fill="#555">schemat obiektu · wys. ok. 45 cm · widok z zewnątrz + przekrój</text>
+
+  <!-- WIDOK Z ZEWNĄTRZ -->
+  <text x="140" y="175" font-size="20" fill="#111">A. widok z zewnątrz</text>
+  <g stroke="#111" stroke-width="3">
+    <path d="M160 220 Q120 270 135 340 Q95 450 175 600 L325 600 Q405 450 365 340 Q380 270 340 220 Z" fill="url(#zloto)"/>
+    <path d="M160 220 Q250 205 340 220 L332 196 Q250 184 168 196 Z" fill="#c9a24a"/>
+    <path d="M175 600 L325 600 L312 640 L188 640 Z" fill="#6b4f12"/>
+  </g>
+  <!-- wizjer -->
+  <circle cx="250" cy="400" r="9" fill="#000" stroke="#111" stroke-width="2"/>
+  <line x1="250" y1="410" x2="420" y2="660" stroke="#111" stroke-width="1.5"/>
+  <text x="380" y="680" font-size="16" fill="#111">wizjer Ø 1,5 cm —</text>
+  <text x="380" y="700" font-size="16" fill="#111">jedyna droga „do środka”</text>
+  <text x="105" y="680" font-size="16" fill="#111">złocenie, ornament,</text>
+  <text x="105" y="700" font-size="16" fill="#111">połysk: „pokusa dla oczu”</text>
+
+  <!-- PRZEKRÓJ -->
+  <text x="600" y="175" font-size="20" fill="#111">B. przekrój</text>
+  <g stroke="#111" stroke-width="3">
+    <!-- ścianka (kreskowana) -->
+    <path d="M620 220 Q580 270 595 340 Q555 450 635 600 L785 600 Q865 450 825 340 Q840 270 800 220 Z" fill="url(#przekroj)"/>
+    <!-- wnętrze: ciemność -->
+    <path d="M640 232 Q605 275 618 340 Q582 450 650 585 L770 585 Q838 450 802 340 Q815 275 780 232 Z" fill="#141414"/>
+    <path d="M635 600 L785 600 L772 640 L648 640 Z" fill="#6b4f12"/>
+  </g>
+  <!-- surowa, pęknięta glina na dnie -->
+  <path d="M652 585 Q665 540 700 548 Q720 525 745 545 Q775 535 768 585 Z" fill="url(#glina)" stroke="#000" stroke-width="1.5"/>
+  <path d="M690 560 L702 572 L698 584" stroke="#000" stroke-width="2" fill="none"/>
+  <path d="M740 552 L732 566 L742 580" stroke="#000" stroke-width="2" fill="none"/>
+  <!-- światło LED i mała figurka -->
+  <circle cx="710" cy="500" r="55" fill="url(#led)" opacity="0.8"/>
+  <path d="M705 545 L705 515 M715 545 L715 515 M700 520 Q710 500 720 520 M710 498 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0" stroke="#fff" stroke-width="2.5" fill="none"/>
+  <!-- linia wzroku -->
+  <circle cx="595" cy="400" r="6" fill="#e8e8e6" stroke="#111" stroke-width="2"/>
+  <path d="M480 395 Q500 380 520 395 Q500 410 480 395 Z" fill="none" stroke="#111" stroke-width="2"/>
+  <circle cx="500" cy="395" r="5" fill="#111"/>
+  <line x1="525" y1="397" x2="700" y2="500" stroke="#c9a24a" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="440" y="370" font-size="15" fill="#111">oko widza</text>
+
+  <!-- objaśnienia przekroju -->
+  <g font-size="16" fill="#111">
+    <line x1="830" y1="300" x2="880" y2="270" stroke="#111"/><text x="884" y="265">ścianka</text><text x="884" y="283">(gips / glina)</text>
+    <line x1="760" y1="420" x2="880" y2="410" stroke="#111"/><text x="884" y="405">ciemne</text><text x="884" y="423">wnętrze</text>
+    <line x1="725" y1="500" x2="880" y2="500" stroke="#111"/><text x="884" y="495">figurka</text><text x="884" y="513">+ dioda LED</text>
+    <line x1="760" y1="570" x2="880" y2="580" stroke="#111"/><text x="884" y="575">surowa,</text><text x="884" y="593">pęknięta glina</text>
+  </g>
+
+  <!-- opis idei -->
+  <line x1="60" y1="760" x2="940" y2="760" stroke="#111" stroke-width="1"/>
+  <g font-size="18" fill="#111">
+    <text x="60" y="795"><tspan font-weight="bold">Idea:</tspan> naczynie = człowiek. Na zewnątrz przepych i ornament, którym żyje świat.</text>
+    <text x="60" y="823">W środku — to, co pominięte: surowa materia i małe światło („Ten, przez którego zostali stworzeni”).</text>
+    <text x="60" y="851">Widz musi się nachylić i zajrzeć przez wizjer — fizycznie wykonuje ruch „do wewnątrz”.</text>
+    <text x="60" y="891"><tspan font-weight="bold">Materiały:</tspan> gips lub glina samoutwardzalna, farba złota / płatki złota, mała figurka (glina), LED na baterię.</text>
+    <text x="60" y="919"><tspan font-weight="bold">Ekspozycja:</tspan> postument na wysokości oczu (~150 cm), wizjer od strony widza, pomieszczenie przyciemnione.</text>
+  </g>
+</svg>
+</body></html>
