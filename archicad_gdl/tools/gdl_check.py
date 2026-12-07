@@ -26,7 +26,7 @@ KEYWORDS = {"IF", "THEN", "ELSE", "ENDIF", "FOR", "TO", "STEP", "NEXT", "GOSUB",
             "RETURN", "END", "AND", "OR", "NOT", "MOD", "VALUES", "RANGE",
             "PARAMETERS", "LOCK", "HIDEPARAMETER", "PUT", "PRISM_", "CPRISM_",
             "HOTSPOT2", "HOTSPOT", "EXTRUDE", "REVOLVE", "POLY2_", "POLY2",
-            "ALL", "TOP", "DEL", "SET", "FILL"} | set(ARGC) | FUNCS
+            "ALL", "TOP", "DEL", "SET", "FILL", "DEFINE"} | set(ARGC) | FUNCS
 
 
 def strip_comment(line):

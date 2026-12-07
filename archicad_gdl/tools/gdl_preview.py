@@ -215,7 +215,9 @@ class Interp:
             return
         parts = t.split(None, 1)
         cmd, rest = parts[0].upper(), (parts[1] if len(parts) > 1 else "")
-        a = self.args(rest) if rest and cmd != "MATERIAL" else []
+        a = self.args(rest) if rest and cmd not in ("MATERIAL", "DEFINE") else []
+        if cmd == "DEFINE":
+            return
         if cmd == "MATERIAL":
             self.mat = self.env.get(rest.strip().lower(), rest.strip())
         elif cmd == "RESOL":
