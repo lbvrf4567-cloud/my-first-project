@@ -1,0 +1,301 @@
+! ===== общие подпрограммы, дописываются в конец 3D-скрипта по необходимости =====
+
+"sqleg":
+	! квадратная ножка с фасками: угол (lx,ly,lz), высота lh, сечение legW, фаска c
+	ADD lx, ly, lz
+	PRISM_ 8, lh,
+		c, 0, 15,
+		legW - c, 0, 15,
+		legW, c, 15,
+		legW, legW - c, 15,
+		legW - c, legW, 15,
+		c, legW, 15,
+		0, legW - c, 15,
+		0, c, 15
+	DEL 1
+RETURN
+
+"tleg":
+	! точёная ножка: центр (lx,ly), высота lh, квадратная часть сверху sqH, сечение legW
+	r0 = legW / 2
+	tz = lh - sqH
+	ADD lx, ly, 0
+	CYLIND tz * 0.06, r0 * 0.80
+	ADDz tz * 0.06
+	CONE tz * 0.10, r0 * 0.80, r0 * 0.55, 90, 90
+	ADDz tz * 0.10
+	CONE tz * 0.22, r0 * 0.55, r0 * 0.92, 90, 90
+	ADDz tz * 0.22
+	CONE tz * 0.22, r0 * 0.92, r0 * 0.58, 90, 90
+	ADDz tz * 0.22
+	CYLIND tz * 0.04, r0 * 0.95
+	ADDz tz * 0.04
+	CONE tz * 0.30, r0 * 0.58, r0 * 0.72, 90, 90
+	ADDz tz * 0.30
+	CYLIND tz * 0.06, r0 * 0.95
+	ADDz tz * 0.06
+	ADD -r0, -r0, 0
+	BLOCK legW, legW, sqH
+	DEL 9
+RETURN
+
+"board_y":
+	! доска вдоль Y: угол (bx,by,bz), ширина bw (X), длина bl (Y), толщина bt, фаска bc
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 6, bl,
+		0, 0, 15,
+		bw, 0, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15
+	DEL 2
+RETURN
+
+"board_x":
+	! доска вдоль X: угол (bx,by,bz), длина bl (X), ширина bw (Y), толщина bt, фаска bc
+	ADD bx + bl, by, bz
+	ROTz 90
+	ADDy bl
+	ROTx 90
+	PRISM_ 6, bl,
+		0, 0, 15,
+		bw, 0, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15
+	DEL 4
+RETURN
+
+"cush":
+	! мягкая подушка вдоль Y со скруглёнными (фаска) кромками
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 8, bl,
+		bc, 0, 15,
+		bw - bc, 0, 15,
+		bw, bc, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15,
+		0, bc, 15
+	DEL 2
+RETURN
+
+"door":
+	! дверь/фасад с филёнками. Лицо в плоскости y=0, толщина dt (y 0..dt).
+	! (dx,dz) низ-лево, dw ширина, dh высота, fw ширина рамки, np филёнок по высоте,
+	! gl = 1 — стекло со шпросами, matD рамка, matP филёнка/стекло
+	MATERIAL matD
+	ADD dx, 0, dz
+	BLOCK fw, dt, dh
+	ADDx dw - fw
+	BLOCK fw, dt, dh
+	DEL 1
+	qh = (dh - fw) / np
+	FOR q1 = 0 TO np
+		ADD fw, 0, q1 * qh
+		BLOCK dw - 2 * fw, dt, fw
+		DEL 1
+	NEXT q1
+	qw = dw - 2 * fw
+	qp = qh - fw
+	FOR q1 = 1 TO np
+		qz = (q1 - 1) * qh + fw
+		IF gl THEN
+			MATERIAL matP
+			ADD fw, dt * 0.5, qz
+			BLOCK qw, 0.004, qp
+			DEL 1
+			MATERIAL matD
+			ADD fw + qw / 2 - 0.009, dt * 0.3, qz
+			BLOCK 0.018, dt * 0.45, qp
+			DEL 1
+			ADD fw, dt * 0.3, qz + qp / 2 - 0.009
+			BLOCK qw, dt * 0.45, 0.018
+			DEL 1
+		ELSE
+			MATERIAL matP
+			ADD fw, dt * 0.45, qz
+			BLOCK qw, dt * 0.55, qp
+			DEL 1
+			IF qp > 0.12 AND qw > 0.12 THEN
+				ADD fw + 0.03, dt * 0.25, qz + 0.03
+				BLOCK qw - 0.06, dt * 0.2, qp - 0.06
+				DEL 1
+			ENDIF
+		ENDIF
+	NEXT q1
+	DEL 1
+	MATERIAL matD
+RETURN
+
+"knob":
+	! круглая ручка-кнопка на плоскости y=0, центр (kx,kz)
+	ADD kx, 0, kz
+	ROTx 90
+	CYLIND 0.014, 0.005
+	ADDz 0.014
+	CONE 0.008, 0.008, 0.015, 90, 90
+	ADDz 0.008
+	CYLIND 0.006, 0.015
+	DEL 4
+RETURN
+
+"pull":
+	! горизонтальная скоба, центр (kx,kz), длина kl
+	ADD kx - kl / 2, 0, kz
+	ROTx 90
+	CYLIND 0.028, 0.005
+	DEL 1
+	ADDx kl
+	ROTx 90
+	CYLIND 0.028, 0.005
+	DEL 2
+	ADD 0, -0.028, 0
+	ROTy 90
+	CYLIND kl, 0.0065
+	DEL 3
+RETURN
+
+"vpull":
+	! вертикальная скоба, центр (kx,kz), длина kl
+	ADD kx, 0, kz - kl / 2
+	ROTx 90
+	CYLIND 0.028, 0.005
+	DEL 1
+	ADDz kl
+	ROTx 90
+	CYLIND 0.028, 0.005
+	DEL 2
+	ADD 0, -0.028, 0
+	CYLIND kl, 0.0065
+	DEL 2
+RETURN
+
+"hinge":
+	! кованая петля-полоса на фасаде: левый край (kx), высота kz, длина kl
+	ADD kx, -0.003, kz
+	BLOCK kl, 0.003, 0.022
+	ADD 0, -0.004, -0.01
+	CYLIND 0.042, 0.006
+	DEL 2
+RETURN
+
+"box":
+	! корпус: угол (cx0,cy0,cz0), ширина cw, глубина cd, высота ch
+	ADD cx0, cy0, cz0
+	BLOCK 0.02, cd, ch
+	ADDx cw - 0.02
+	BLOCK 0.02, cd, ch
+	DEL 1
+	ADD 0.02, cd - 0.012, 0
+	BLOCK cw - 0.04, 0.012, ch
+	DEL 1
+	ADDx 0.02
+	BLOCK cw - 0.04, cd - 0.012, 0.02
+	ADDz ch - 0.02
+	BLOCK cw - 0.04, cd - 0.012, 0.02
+	DEL 3
+RETURN
+
+"crown":
+	! ступенчатый карниз: x crX, ширина crW, глубина до стены crD, низ crZ; перед в y=0
+	ADD crX - 0.01, -0.01, crZ
+	BLOCK crW + 0.02, crD + 0.01, 0.03
+	ADD -0.015, -0.015, 0.03
+	BLOCK crW + 0.05, crD + 0.025, 0.025
+	ADD -0.015, -0.015, 0.025
+	BLOCK crW + 0.08, crD + 0.04, 0.02
+	DEL 3
+RETURN
+
+"skirt":
+	! цоколь с арочным вырезом: x skX, перед y skY, ширина skW, глубина skD, высота skH
+	PUT 0, 0, 15
+	PUT skW * 0.12, 0, 15
+	FOR q1 = 1 TO 9
+		PUT skW * 0.12 + skW * 0.76 * q1 / 10, skH * 0.45 * SIN(180 * q1 / 10), 15
+	NEXT q1
+	PUT skW * 0.88, 0, 15
+	PUT skW, 0, 15
+	PUT skW, skH, 15
+	PUT 0, skH, 15
+	ADD skX, skY + 0.02, 0
+	ROTx 90
+	PRISM_ NSP / 3, 0.02, GET(NSP)
+	DEL 2
+	ADD skX, skY + 0.02, 0
+	BLOCK 0.02, skD - 0.02, skH
+	ADDx skW - 0.02
+	BLOCK 0.02, skD - 0.02, skH
+	DEL 2
+RETURN
+
+"bunfoot":
+	! точёная ножка-«булочка»: центр (fx,fy), высота fh, радиус fr
+	ADD fx, fy, 0
+	CONE fh * 0.45, fr * 0.7, fr, 90, 90
+	ADDz fh * 0.45
+	CONE fh * 0.55, fr, fr * 0.75, 90, 90
+	DEL 2
+RETURN
+
+"peg":
+	! деревянный колышек-крючок (шейкер) из стены y=py в сторону -Y
+	ADD px, py, pz
+	ROTx 90
+	CYLIND 0.012, 0.013
+	ADDz 0.012
+	CONE 0.055, 0.008, 0.010, 90, 90
+	ADDz 0.055
+	CYLIND 0.012, 0.016
+	DEL 4
+RETURN
+
+"plate":
+	! тарелка на ребре, прислонена к стене: низ-центр (px,py,pz), радиус rP
+	ADD px, py, pz + rP * 0.97
+	ROTx -105
+	CYLIND 0.012, rP
+	DEL 2
+RETURN
+
+"bracket":
+	! фигурный кронштейн полки, стена y=BB; x pxB, толщина 0.025, верх zBt, вылет bD, высота bH
+	ADD pxB, 0, 0
+	ROTy 90
+	PRISM_ 7, 0.025,
+		-(zBt - bH), BB, 15,
+		-zBt, BB, 15,
+		-zBt, BB - bD, 15,
+		-(zBt - 0.035), BB - bD, 15,
+		-(zBt - bH * 0.45), BB - bD * 0.55, 15,
+		-(zBt - bH * 0.8), BB - bD * 0.2, 15,
+		-(zBt - bH), BB - 0.03, 15
+	DEL 2
+RETURN
+
+"books":
+	! ряд книг на полке: от kx0 до kx1, низ kz, перед ky0, макс. высота khm
+	qx = kx0
+	FOR q2 = 1 TO 80
+		qbw = 0.022 + 0.014 * ABS(SIN(q2 * 137))
+		qbh = khm * (0.70 + 0.28 * ABS(SIN(q2 * 71)))
+		qbd = 0.15 + 0.05 * ABS(SIN(q2 * 53))
+		IF qx + qbw < kx1 THEN
+			qm = q2 - 3 * INT(q2 / 3)
+			IF qm = 0 THEN MATERIAL matBk1
+			IF qm = 1 THEN MATERIAL matBk2
+			IF qm = 2 THEN MATERIAL matBk3
+			ADD qx, ky0, kz
+			BLOCK qbw - 0.002, qbd, qbh
+			DEL 1
+		ENDIF
+		qx = qx + qbw
+		IF q2 - 9 * INT(q2 / 9) = 0 THEN qx = qx + 0.05
+	NEXT q2
+RETURN

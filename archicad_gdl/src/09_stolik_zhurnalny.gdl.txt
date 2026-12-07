@@ -1,0 +1,102 @@
+Журнальный столик с полкой и корзиной — stolik_zhurnalny
+
+#PARAMS
+A|Длина|1.20|Длина
+B|Длина|0.65|Ширина
+ZZYZX|Длина|0.46|Высота
+tTop|Длина|0.05|Толщина столешницы
+legW|Длина|0.07|Толщина ножки
+bShelf|Логический|Вкл|Нижняя полка из реек
+bBasket|Логический|Вкл|Плетёная корзина на полке
+matTop|Покрытие|Старый дуб|Столешница|0.55,0.40,0.26
+matBase|Покрытие|Дуб|Ножки, царги, полка|0.50,0.36,0.23
+matWeave|Покрытие|Плетение|Корзина|0.76,0.62,0.42
+res|Целое|12|Сегментов окружности
+
+#3D
+RESOL res
+ins = 0.04
+zT = ZZYZX - tTop
+apH = 0.08
+
+! --- точёные ножки ---
+MATERIAL matBase
+sqH = apH + 0.02
+lh = zT
+FOR i = 1 TO 4
+	lx = ins + legW / 2
+	ly = ins + legW / 2
+	IF i = 2 OR i = 4 THEN lx = A - ins - legW / 2
+	IF i > 2 THEN ly = B - ins - legW / 2
+	GOSUB "tleg"
+NEXT i
+x0 = ins + legW
+x1 = A - ins - legW
+y0 = ins + legW
+y1 = B - ins - legW
+
+! --- царги ---
+ADD x0, ins + legW * 0.3, zT - apH
+BLOCK x1 - x0, 0.022, apH
+DEL 1
+ADD x0, B - ins - legW * 0.3 - 0.022, zT - apH
+BLOCK x1 - x0, 0.022, apH
+DEL 1
+ADD ins + legW * 0.3, y0, zT - apH
+BLOCK 0.022, y1 - y0, apH
+DEL 1
+ADD A - ins - legW * 0.3 - 0.022, y0, zT - apH
+BLOCK 0.022, y1 - y0, apH
+DEL 1
+
+! --- нижняя полка ---
+IF bShelf THEN
+	zs = 0.09
+	FOR i = 1 TO 2
+		sxx = ins + legW * 0.2
+		IF i = 2 THEN sxx = A - ins - legW * 0.8
+		ADD sxx, y0, zs
+		BLOCK legW * 0.6, y1 - y0, 0.05
+		DEL 1
+	NEXT i
+	nS = 5
+	sw = (y1 - y0) / nS
+	FOR i = 1 TO nS
+		ADD ins + legW * 0.2, y0 + (i - 1) * sw + 0.004, zs + 0.05
+		BLOCK A - 2 * ins - legW * 0.4, sw - 0.008, 0.02
+		DEL 1
+	NEXT i
+	IF bBasket THEN
+		MATERIAL matWeave
+		bkw = MIN(0.40, (x1 - x0) * 0.45)
+		bkd = (y1 - y0) * 0.8
+		bkh = MIN(0.16, zT - apH - zs - 0.09)
+		ADD A / 2 - bkw / 2, B / 2 - bkd / 2, zs + 0.07
+		BLOCK bkw, 0.012, bkh
+		ADDy bkd - 0.012
+		BLOCK bkw, 0.012, bkh
+		DEL 1
+		BLOCK 0.012, bkd, bkh
+		ADDx bkw - 0.012
+		BLOCK 0.012, bkd, bkh
+		DEL 1
+		BLOCK bkw, bkd, 0.012
+		DEL 1
+	ENDIF
+ENDIF
+
+! --- столешница из 3 досок ---
+MATERIAL matTop
+gap = 0.004
+pw = (B - 2 * gap) / 3
+bx = 0
+by = 0
+bz = zT
+bl = A
+bt = tTop
+bc = tTop * 0.25
+FOR i = 1 TO 3
+	bw = pw * (1 + 0.06 * SIN(i * 120 + 30))
+	GOSUB "board_x"
+	by = by + bw + gap
+NEXT i

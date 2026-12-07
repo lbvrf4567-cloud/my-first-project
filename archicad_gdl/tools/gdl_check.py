@@ -116,7 +116,7 @@ def check_script(name, text, params, errors):
 
     # GDL не различает регистр: bW и bw — одна и та же переменная
     spell = {}
-    for idt in idents(text):
+    for idt in idents("\n".join(s for _, s in stmts)):
         spell.setdefault(idt.upper(), set()).add(idt)
     for u, forms in spell.items():
         if len(forms) > 1 and u not in KEYWORDS:

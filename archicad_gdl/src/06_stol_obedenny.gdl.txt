@@ -1,0 +1,82 @@
+Стол обеденный прямоугольный на массивных ножках — stol_obedenny
+
+#PARAMS
+A|Длина|1.80|Длина стола
+B|Длина|0.90|Ширина стола
+ZZYZX|Длина|0.76|Высота стола
+tTop|Длина|0.045|Толщина столешницы
+legW|Длина|0.09|Толщина ножки
+nPl|Целое|4|Досок в столешнице
+bStretch|Логический|Вкл|Проножка Н-образная
+matTop|Покрытие|Дуб|Столешница|0.62,0.45,0.28
+matBase|Покрытие|Крем крашеный|Ножки и царги|0.88,0.84,0.74
+res|Целое|12|Сегментов окружности
+
+#3D
+RESOL res
+ovX = 0.08                ! свес столешницы по торцам
+ovY = 0.05                ! свес по длинным сторонам
+apH = 0.11
+apT = 0.025
+zT = ZZYZX - tTop
+
+! --- точёные ножки ---
+MATERIAL matBase
+sqH = apH + 0.03
+lh = zT
+FOR i = 1 TO 4
+	lx = ovX + legW / 2
+	ly = ovY + legW / 2
+	IF i = 2 OR i = 4 THEN lx = A - ovX - legW / 2
+	IF i > 2 THEN ly = B - ovY - legW / 2
+	GOSUB "tleg"
+NEXT i
+
+! --- царги ---
+x0 = ovX + legW
+x1 = A - ovX - legW
+y0 = ovY + legW
+y1 = B - ovY - legW
+ADD x0, ovY + legW * 0.25, zT - apH
+BLOCK x1 - x0, apT, apH
+DEL 1
+ADD x0, B - ovY - legW * 0.25 - apT, zT - apH
+BLOCK x1 - x0, apT, apH
+DEL 1
+ADD ovX + legW * 0.25, y0, zT - apH
+BLOCK apT, y1 - y0, apH
+DEL 1
+ADD A - ovX - legW * 0.25 - apT, y0, zT - apH
+BLOCK apT, y1 - y0, apH
+DEL 1
+
+! --- Н-образная проножка ---
+IF bStretch THEN
+	FOR i = 1 TO 2
+		sxx = ovX + legW * 0.3
+		IF i = 2 THEN sxx = A - ovX - legW * 0.7
+		ADD sxx, y0, 0.14
+		BLOCK legW * 0.4, y1 - y0, 0.06
+		DEL 1
+	NEXT i
+	ADD x0, B / 2 - legW * 0.2, 0.15
+	BLOCK x1 - x0, legW * 0.4, 0.05
+	DEL 1
+ENDIF
+
+! --- столешница из досок разной ширины ---
+MATERIAL matTop
+gap = 0.003
+pw = (B - gap * (nPl - 1)) / nPl
+bx = 0
+by = 0
+bz = zT
+bl = A
+bt = tTop
+bc = tTop * 0.2
+FOR i = 1 TO nPl
+	bw = pw * (1 + 0.05 * SIN(i * 97))
+	IF i = nPl THEN bw = B - by
+	GOSUB "board_x"
+	by = by + bw + gap
+NEXT i

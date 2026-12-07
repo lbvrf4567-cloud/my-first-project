@@ -1,0 +1,97 @@
+Письменный стол с тумбой и ящиками — stol_pismenny
+
+#PARAMS
+A|Длина|1.30|Ширина стола
+B|Длина|0.65|Глубина
+ZZYZX|Длина|0.76|Высота
+tTop|Длина|0.035|Толщина столешницы
+pedW|Длина|0.42|Ширина тумбы
+nDr|Целое|3|Ящиков в тумбе
+legW|Длина|0.05|Сечение ножки
+matTop|Покрытие|Орех|Столешница|0.38,0.24,0.15
+matBody|Покрытие|Дуб|Корпус|0.62,0.45,0.28
+matH|Покрытие|Латунь|Ручки|0.72,0.58,0.30,3
+res|Целое|10|Сегментов окружности
+
+#3D
+RESOL res
+c = legW * 0.12
+zT = ZZYZX - tTop
+dt = 0.02
+fw = 0.035
+np = 1
+gl = 0
+px0 = A - pedW - 0.015
+yc = 0.04
+
+! --- столешница ---
+MATERIAL matTop
+bx = 0
+by = 0
+bz = zT
+bl = A
+bw = B
+bt = tTop
+bc = tTop * 0.3
+GOSUB "board_x"
+
+! --- левые ножки ---
+MATERIAL matBody
+lz = 0
+lh = zT
+lx = 0.02
+ly = 0.03
+GOSUB "sqleg"
+ly = B - 0.03 - legW
+GOSUB "sqleg"
+
+! --- тумба ---
+ADD px0, yc, 0
+BLOCK 0.02, B - yc - 0.03, zT
+DEL 1
+ADD px0 + pedW - 0.02, yc, 0
+BLOCK 0.02, B - yc - 0.03, zT
+DEL 1
+ADD px0, B - 0.05, 0
+BLOCK pedW, 0.02, zT
+DEL 1
+ADD px0 + 0.02, yc + 0.02, 0
+BLOCK pedW - 0.04, B - yc - 0.07, 0.08
+DEL 1
+
+! --- царги слева ---
+ADD 0.02 + legW, B - 0.03 - legW * 0.7, zT - 0.10
+BLOCK px0 - 0.02 - legW, 0.02, 0.10
+DEL 1
+ADD 0.02 + legW * 0.3, 0.03 + legW, zT - 0.10
+BLOCK 0.02, B - 0.06 - 2 * legW, 0.10
+DEL 1
+
+! --- ящики ---
+matD = matBody
+matP = matBody
+zone = zT - 0.09
+dhh = (zone - 0.004 * nDr) / nDr
+ADDy 0.02
+FOR i = 1 TO nDr
+	dx = px0
+	dz = 0.09 + (i - 1) * (dhh + 0.004)
+	dw = pedW
+	dh = dhh
+	GOSUB "door"
+	MATERIAL matH
+	kx = px0 + pedW / 2
+	kz = dz + dh / 2
+	GOSUB "knob"
+NEXT i
+dx = 0.02 + legW + 0.005
+dw = px0 - dx - 0.005
+dz = zT - 0.10
+dh = 0.10
+GOSUB "door"
+MATERIAL matH
+kl = 0.10
+kx = dx + dw / 2
+kz = dz + dh / 2
+GOSUB "pull"
+DEL 1
