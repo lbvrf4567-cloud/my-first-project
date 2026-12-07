@@ -1,0 +1,215 @@
+Кресло деревянное с мягкими подушками — файл: kreslo_derevyannoe.gsm
+
+#PARAMS
+A|Длина|0.70|Ширина кресла
+B|Длина|0.80|Глубина кресла
+ZZYZX|Длина|0.92|Высота до верха спинки
+hSeat|Длина|0.44|Высота сиденья (верх подушки)
+armH|Длина|0.62|Высота подлокотников
+legW|Длина|0.05|Сечение ножки
+armW|Длина|0.10|Ширина подлокотника
+cushT|Длина|0.11|Толщина подушки сиденья
+backAng|Угол|14|Наклон спинки назад
+nSlat|Целое|4|Вертикальных реек в каждой боковине (0-6)
+nBackSl|Целое|5|Реек в спинке (1-9)
+bBackCush|Логический|Вкл|Подушка спинки
+matFrame|Материал/Покрытие|Дуб тёмный|Каркас
+matCush|Материал/Покрытие|Ткань (лён/клетка)|Подушка сиденья
+matCush2|Материал/Покрытие|Ткань|Подушка спинки
+res|Целое|10|Сегментов на окружность
+
+#3D
+! ===== Кресло деревянное с подушками (kreslo_derevyannoe) : 3D =====
+RESOL res
+c = legW * 0.12
+armT = 0.03                   ! толщина подлокотника
+platT = 0.02                  ! платформа под подушку
+zPl = hSeat - cushT - platT   ! низ платформы
+rlH = 0.08                    ! высота царг
+bpW = 0.045                   ! ширина стоек спинки
+bcT = 0.09                    ! толщина подушки спинки
+xi0 = armW + 0.005            ! внутренний край подлокотника
+backW = A - 2 * xi0              ! ширина спинки
+Lb = (ZZYZX - zPl) / COS(backAng)
+yPiv = B - legW - Lb * SIN(backAng)
+
+MATERIAL matFrame
+! --- 4 ножки до подлокотников ---
+lz = 0
+lh = armH - armT
+FOR i = 1 TO 4
+	lx = 0
+	ly = 0
+	IF i = 2 OR i = 4 THEN lx = A - legW
+	IF i > 2 THEN ly = B - legW
+	GOSUB "sqleg"
+NEXT i
+
+! --- боковины: проножка, царга, вертикальные рейки ---
+FOR i = 1 TO 2
+	x0 = 0
+	IF i = 2 THEN x0 = A - legW
+	ADD x0 + legW * 0.2, legW, 0.10
+	BLOCK legW * 0.6, B - 2 * legW, 0.045
+	DEL 1
+	ADD x0 + legW * 0.2, legW, zPl - rlH
+	BLOCK legW * 0.6, B - 2 * legW, rlH
+	DEL 1
+	IF nSlat > 0 THEN
+		sp = (B - 2 * legW) / (nSlat + 1)
+		FOR k = 1 TO nSlat
+			ADD x0 + legW / 2 - 0.009, legW + k * sp - 0.02, zPl
+			BLOCK 0.018, 0.04, armH - armT - zPl
+			DEL 1
+		NEXT k
+	ENDIF
+NEXT i
+
+! --- передняя и задняя царги, платформа ---
+ADD legW, legW * 0.2, zPl - rlH
+BLOCK A - 2 * legW, legW * 0.6, rlH
+DEL 1
+ADD legW, B - legW * 0.8, zPl - rlH
+BLOCK A - 2 * legW, legW * 0.6, rlH
+DEL 1
+ADD legW, legW, zPl
+BLOCK A - 2 * legW, B - 2 * legW, platT
+DEL 1
+
+! --- задний упор спинки (точно в касание с наклонённой рамой) ---
+zr = armH - armT - 0.07
+s0 = (zr + 0.035 - zPl + legW * SIN(backAng)) / COS(backAng)
+yBk = yPiv + legW * COS(backAng) + s0 * SIN(backAng)
+ADD legW, yBk, zr
+BLOCK A - 2 * legW, B - yBk, 0.07
+DEL 1
+
+! --- подлокотники (широкие доски с фаской) ---
+by = -0.03
+bz = armH - armT
+bw = armW
+bt = armT
+bl = B + 0.03
+bc = armT * 0.3
+bx = 0
+GOSUB "board_y"
+bx = A - armW
+GOSUB "board_y"
+
+! --- наклонная рама спинки ---
+ADD 0, yPiv, zPl
+ROTx -backAng
+ADD xi0, 0, 0
+BLOCK bpW, legW, Lb
+DEL 1
+ADD A - xi0 - bpW, 0, 0
+BLOCK bpW, legW, Lb
+DEL 1
+ADD xi0 + bpW, legW * 0.15, Lb - 0.10
+BLOCK backW - 2 * bpW, legW * 0.7, 0.10
+DEL 1
+ADD xi0 + bpW, legW * 0.15, 0
+BLOCK backW - 2 * bpW, legW * 0.7, 0.07
+DEL 1
+sp = (backW - 2 * bpW) / (nBackSl + 1)
+FOR k = 1 TO nBackSl
+	ADD xi0 + bpW + k * sp - 0.0175, legW * 0.5 - 0.009, 0.07
+	BLOCK 0.035, 0.018, Lb - 0.17
+	DEL 1
+NEXT k
+IF bBackCush THEN
+	MATERIAL matCush2
+	zc = platT + cushT + 0.01
+	ADD xi0 + 0.01, 0, zc
+	ROTx 90
+	bx = 0
+	by = 0
+	bz = 0
+	bw = backW - 0.02
+	bl = Lb - 0.05 - zc
+	bt = bcT
+	bc = 0.025
+	GOSUB "cush"
+	DEL 2
+ENDIF
+DEL 2
+
+! --- подушка сиденья ---
+MATERIAL matCush
+sd = yPiv - 0.03
+IF bBackCush THEN sd = yPiv - bcT
+bx = legW + 0.003
+by = 0.02
+bz = zPl + platT
+bw = A - 2 * legW - 0.006
+bl = sd - 0.02
+bt = cushT
+bc = 0.03
+GOSUB "cush"
+
+END
+
+"sqleg":
+	ADD lx, ly, lz
+	PRISM_ 8, lh,
+		c, 0, 15,
+		legW - c, 0, 15,
+		legW, c, 15,
+		legW, legW - c, 15,
+		legW - c, legW, 15,
+		c, legW, 15,
+		0, legW - c, 15,
+		0, c, 15
+	DEL 1
+RETURN
+
+"board_y":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 6, bl,
+		0, 0, 15,
+		bw, 0, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15
+	DEL 2
+RETURN
+
+"cush":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 8, bl,
+		bc, 0, 15,
+		bw - bc, 0, 15,
+		bw, bc, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15,
+		0, bc, 15
+	DEL 2
+RETURN
+
+#2D
+! ===== 2D =====
+PROJECT2 3, 270, 2
+HOTSPOT2 0, 0
+HOTSPOT2 A, 0
+HOTSPOT2 A, B
+HOTSPOT2 0, B
+HOTSPOT2 A / 2, B / 2
+
+#PARAM
+VALUES "A" RANGE [0.55, 0.95]
+VALUES "B" RANGE [0.65, 0.95]
+VALUES "ZZYZX" RANGE [0.75, 1.10]
+VALUES "hSeat" RANGE [0.38, 0.48]
+VALUES "armH" RANGE [hSeat + 0.12, 0.75]
+VALUES "legW" RANGE [0.04, 0.07]
+VALUES "armW" RANGE [0.06, 0.16]
+VALUES "cushT" RANGE [0.06, 0.16]
+VALUES "backAng" RANGE [0, 25]
+VALUES "nSlat" RANGE [0, 6]
+VALUES "nBackSl" RANGE [1, 9]
+VALUES "res" RANGE [6, 24]

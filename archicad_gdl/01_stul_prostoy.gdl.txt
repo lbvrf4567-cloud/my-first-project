@@ -1,0 +1,197 @@
+Стул простой деревянный — файл: stul_prostoy.gsm
+
+#PARAMS
+A|Длина|0.44|Ширина стула
+B|Длина|0.48|Глубина стула
+ZZYZX|Длина|0.92|Высота до верха спинки
+hSeat|Длина|0.45|Высота сиденья (верх)
+tSeat|Длина|0.03|Толщина сиденья
+legW|Длина|0.04|Сечение ножки
+nSlat|Целое|3|Кол-во поперечных реек спинки (1-5)
+bPlanks|Логический|Вкл|Сиденье из 3 досок со щелями
+bCush|Логический|Выкл|Подушка на сиденье
+matLeg|Материал/Покрытие|Сосна|Ножки, царги, проножки
+matSeat|Материал/Покрытие|Дуб|Сиденье
+matBack|Материал/Покрытие|Дуб|Рейки спинки
+matCush|Материал/Покрытие|Ткань|Подушка
+res|Целое|10|Сегментов на окружность
+
+#3D
+! ===== Стул простой (stul_prostoy) : 3D =====
+RESOL res
+c = legW * 0.15            ! фаска на ножках
+hFin = 0.05                ! высота точёной шишечки
+apH = 0.07                 ! высота царги
+apT = 0.02                 ! толщина царги
+zSB = hSeat - tSeat        ! низ сиденья
+zAp = zSB - apH            ! низ царги
+seatD = B - legW           ! глубина сиденья до задних стоек
+
+! --- ножки и задние стойки ---
+MATERIAL matLeg
+lz = 0
+FOR i = 1 TO 4
+	lx = 0
+	ly = 0
+	lh = zSB
+	IF i = 2 OR i = 4 THEN lx = A - legW
+	IF i > 2 THEN
+		ly = B - legW
+		lh = ZZYZX - hFin
+	ENDIF
+	GOSUB "sqleg"
+NEXT i
+
+! --- точёные шишечки на стойках ---
+FOR i = 1 TO 2
+	fx = legW / 2
+	IF i = 2 THEN fx = A - legW / 2
+	ADD fx, B - legW / 2, ZZYZX - hFin
+	CONE hFin * 0.35, legW * 0.30, legW * 0.22, 90, 90
+	ADDz hFin * 0.675
+	SPHERE hFin * 0.325
+	DEL 2
+NEXT i
+
+! --- царги под сиденьем ---
+ADD legW, legW * 0.2, zAp
+BLOCK A - 2 * legW, apT, apH
+DEL 1
+ADD legW, B - legW * 0.2 - apT, zAp
+BLOCK A - 2 * legW, apT, apH
+DEL 1
+ADD legW * 0.2, legW, zAp
+BLOCK apT, B - 2 * legW, apH
+DEL 1
+ADD A - legW * 0.2 - apT, legW, zAp
+BLOCK apT, B - 2 * legW, apH
+DEL 1
+
+! --- круглые проножки ---
+rS = legW * 0.28
+FOR i = 1 TO 2
+	fx = legW / 2
+	IF i = 2 THEN fx = A - legW / 2
+	ADD fx, legW, zSB * 0.35
+	ROTx -90
+	CYLIND B - 2 * legW, rS
+	DEL 2
+NEXT i
+ADD legW, legW / 2, zSB * 0.5
+ROTy 90
+CYLIND A - 2 * legW, rS
+DEL 2
+
+! --- сиденье ---
+MATERIAL matSeat
+by = 0
+bz = zSB
+bt = tSeat
+bl = seatD
+bc = tSeat * 0.25
+IF bPlanks THEN
+	gap = 0.004
+	pw = (A - 2 * gap) / 3
+	bx = 0
+	FOR i = 1 TO 3
+		bw = pw * (1 + 0.06 * SIN(i * 120 + 30))   ! доски чуть разной ширины
+		GOSUB "board_y"
+		bx = bx + bw + gap
+	NEXT i
+ELSE
+	bx = 0
+	bw = A
+	GOSUB "board_y"
+ENDIF
+
+! --- подушка ---
+IF bCush THEN
+	MATERIAL matCush
+	bx = 0.015
+	by = 0.01
+	bz = hSeat
+	bw = A - 0.03
+	bl = seatD - 0.02
+	bt = 0.045
+	bc = 0.015
+	GOSUB "cush"
+ENDIF
+
+! --- поперечные рейки спинки ---
+MATERIAL matBack
+slH = 0.06
+slT = 0.018
+zB1 = hSeat + 0.17
+zB2 = ZZYZX - hFin - 0.03 - slH
+IF zB2 < zB1 THEN zB2 = zB1
+dz = 0
+IF nSlat > 1 THEN dz = (zB2 - zB1) / (nSlat - 1)
+IF nSlat = 1 THEN zB1 = zB2
+FOR i = 1 TO nSlat
+	ADD legW, B - legW / 2 - slT / 2, zB1 + (i - 1) * dz
+	BLOCK A - 2 * legW, slT, slH
+	DEL 1
+NEXT i
+
+END
+
+"sqleg":
+	ADD lx, ly, lz
+	PRISM_ 8, lh,
+		c, 0, 15,
+		legW - c, 0, 15,
+		legW, c, 15,
+		legW, legW - c, 15,
+		legW - c, legW, 15,
+		c, legW, 15,
+		0, legW - c, 15,
+		0, c, 15
+	DEL 1
+RETURN
+
+"board_y":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 6, bl,
+		0, 0, 15,
+		bw, 0, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15
+	DEL 2
+RETURN
+
+"cush":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 8, bl,
+		bc, 0, 15,
+		bw - bc, 0, 15,
+		bw, bc, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15,
+		0, bc, 15
+	DEL 2
+RETURN
+
+#2D
+! ===== 2D =====
+PROJECT2 3, 270, 2
+HOTSPOT2 0, 0
+HOTSPOT2 A, 0
+HOTSPOT2 A, B
+HOTSPOT2 0, B
+HOTSPOT2 A / 2, B / 2
+
+#PARAM
+VALUES "A" RANGE [0.36, 0.60]
+VALUES "B" RANGE [0.38, 0.60]
+VALUES "ZZYZX" RANGE [0.80, 1.20]
+VALUES "hSeat" RANGE [0.38, 0.50]
+VALUES "tSeat" RANGE [0.02, 0.05]
+VALUES "legW" RANGE [0.03, 0.06]
+VALUES "nSlat" RANGE [1, 5]
+VALUES "res" RANGE [6, 24]

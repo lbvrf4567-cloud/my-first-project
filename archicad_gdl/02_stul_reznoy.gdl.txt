@@ -1,0 +1,266 @@
+Стул с высокой резной спинкой — файл: stul_reznoy.gsm
+
+#PARAMS
+A|Длина|0.46|Ширина стула
+B|Длина|0.50|Глубина стула
+ZZYZX|Длина|1.15|Высота до верха шишечек
+hSeat|Длина|0.46|Высота сиденья (верх)
+tSeat|Длина|0.035|Толщина сиденья
+legW|Длина|0.045|Сечение ножки
+splW|Длина|0.17|Ширина резной центральной доски
+nSpind|Целое|1|Точёных балясин с каждой стороны (0-2)
+matLeg|Материал/Покрытие|Орех|Ножки, царги, проножки
+matSeat|Материал/Покрытие|Орех|Сиденье
+matBack|Материал/Покрытие|Орех|Спинка
+res|Целое|12|Сегментов на окружность
+
+#3D
+! ===== Стул с высокой резной спинкой (stul_reznoy) : 3D =====
+RESOL res
+c = legW * 0.15
+hFin = 0.06                 ! шишечка
+apH = 0.08                  ! высота царги
+apT = 0.022                 ! толщина царги
+zSB = hSeat - tSeat
+zAp = zSB - apH
+seatD = B - legW
+yb = B - legW / 2           ! ось спинки по глубине
+W = A - 2 * legW            ! просвет между стойками
+crT = 0.026                 ! толщина гребня
+crS = 0.09                  ! высота гребня у стоек
+crU = 0.05                  ! подъём арки гребня
+zCr = ZZYZX - hFin - crS    ! низ гребня
+rlH = 0.05                  ! нижняя перекладина спинки
+zRl = hSeat + 0.06
+st = 0.02                   ! толщина резной доски
+zSp = zRl + rlH
+sh = zCr - zSp              ! высота резной доски
+sw = splW
+
+MATERIAL matLeg
+! --- передние точёные ножки ---
+sqH = apH + 0.02
+lh = zSB
+ly = legW / 2
+lx = legW / 2
+GOSUB "tleg"
+lx = A - legW / 2
+GOSUB "tleg"
+
+! --- задние стойки + шишечки ---
+lz = 0
+ly = B - legW
+lh = ZZYZX - hFin
+FOR i = 1 TO 2
+	lx = 0
+	IF i = 2 THEN lx = A - legW
+	GOSUB "sqleg"
+	ADD lx + legW / 2, yb, ZZYZX - hFin
+	CONE hFin * 0.30, legW * 0.32, legW * 0.20, 90, 90
+	ADDz hFin * 0.30
+	CYLIND hFin * 0.08, legW * 0.36
+	ADDz hFin * 0.39
+	SPHERE hFin * 0.31
+	DEL 3
+NEXT i
+
+! --- передняя царга с резным арочным вырезом ---
+PUT 0, 0, 15
+PUT 0.30 * W, 0, 15
+FOR k = 1 TO 7
+	PUT 0.30 * W + 0.40 * W * k / 8, apH * 0.40 * SIN(180 * k / 8), 15
+NEXT k
+PUT 0.70 * W, 0, 15
+PUT W, 0, 15
+PUT W, apH, 15
+PUT 0, apH, 15
+ADD legW, legW * 0.2 + apT, zAp
+ROTx 90
+PRISM_ NSP / 3, apT, GET(NSP)
+DEL 2
+
+! --- задняя и боковые царги ---
+ADD legW, B - legW * 0.2 - apT, zAp
+BLOCK W, apT, apH
+DEL 1
+ADD legW * 0.2, legW, zAp
+BLOCK apT, B - 2 * legW, apH
+DEL 1
+ADD A - legW * 0.2 - apT, legW, zAp
+BLOCK apT, B - 2 * legW, apH
+DEL 1
+
+! --- проножки ---
+rS = legW * 0.25
+FOR i = 1 TO 2
+	fx = legW / 2
+	IF i = 2 THEN fx = A - legW / 2
+	ADD fx, legW / 2, zSB * 0.30
+	ROTx -90
+	CYLIND B - legW * 1.5, rS
+	DEL 2
+NEXT i
+ADD legW / 2, legW / 2, zSB * 0.45
+ROTy 90
+CYLIND A - legW, rS
+DEL 2
+ADD legW, yb, zSB * 0.45
+ROTy 90
+CYLIND W, rS
+DEL 2
+
+! --- сиденье ---
+MATERIAL matSeat
+bx = 0
+by = 0
+bz = zSB
+bw = A
+bl = seatD
+bt = tSeat
+bc = tSeat * 0.3
+GOSUB "board_y"
+
+! --- спинка ---
+MATERIAL matBack
+! нижняя перекладина
+ADD legW, yb - 0.011, zRl
+BLOCK W, 0.022, rlH
+DEL 1
+
+! гребень-арка с тремя резными ромбами
+PUT 0, 0, 15
+PUT W, 0, 15
+FOR k = 0 TO 12
+	t = k / 12
+	PUT W * (1 - t), crS + crU * SIN(180 * t), 15
+NEXT k
+PUT 0, 0, -1
+FOR k = 1 TO 3
+	hx = W * (0.1 + 0.2 * k)
+	PUT hx, crS * 0.5 - 0.025, 15
+	PUT hx + 0.03, crS * 0.5, 15
+	PUT hx, crS * 0.5 + 0.025, 15
+	PUT hx - 0.03, crS * 0.5, 15
+	PUT hx, crS * 0.5 - 0.025, -1
+NEXT k
+ADD legW, yb + crT / 2, zCr
+ROTx 90
+PRISM_ NSP / 3, crT, GET(NSP)
+DEL 2
+
+! центральная фигурная доска (ваза) с прорезями
+ADD A / 2, yb + st / 2, zSp
+ROTx 90
+PRISM_ 23, st,
+	0.40 * sw, 0, 15,
+	0.28 * sw, 0.10 * sh, 15,
+	0.50 * sw, 0.35 * sh, 15,
+	0.30 * sw, 0.60 * sh, 15,
+	0.26 * sw, 0.80 * sh, 15,
+	0.50 * sw, sh, 15,
+	-0.50 * sw, sh, 15,
+	-0.26 * sw, 0.80 * sh, 15,
+	-0.30 * sw, 0.60 * sh, 15,
+	-0.50 * sw, 0.35 * sh, 15,
+	-0.28 * sw, 0.10 * sh, 15,
+	-0.40 * sw, 0, 15,
+	0.40 * sw, 0, -1,
+	0, 0.25 * sh, 15,
+	0.18 * sw, 0.35 * sh, 15,
+	0, 0.45 * sh, 15,
+	-0.18 * sw, 0.35 * sh, 15,
+	0, 0.25 * sh, -1,
+	0, 0.84 * sh, 15,
+	0.08 * sw, 0.88 * sh, 15,
+	0, 0.92 * sh, 15,
+	-0.08 * sw, 0.88 * sh, 15,
+	0, 0.84 * sh, -1
+DEL 2
+
+! точёные балясины по бокам от доски
+IF nSpind > 0 THEN
+	FOR k = 1 TO nSpind
+		dxs = (A / 2 - sw / 2 - legW) * k / (nSpind + 1)
+		FOR j = 1 TO 2
+			xs = legW + dxs
+			IF j = 2 THEN xs = A - legW - dxs
+			ADD xs, yb, zSp
+			CONE sh * 0.5, 0.008, 0.013, 90, 90
+			ADDz sh * 0.5
+			CONE sh * 0.5, 0.013, 0.008, 90, 90
+			DEL 2
+		NEXT j
+	NEXT k
+ENDIF
+
+END
+
+"tleg":
+	r0 = legW / 2
+	tz = lh - sqH
+	ADD lx, ly, 0
+	CYLIND tz * 0.06, r0 * 0.80
+	ADDz tz * 0.06
+	CONE tz * 0.10, r0 * 0.80, r0 * 0.55, 90, 90
+	ADDz tz * 0.10
+	CONE tz * 0.22, r0 * 0.55, r0 * 0.92, 90, 90
+	ADDz tz * 0.22
+	CONE tz * 0.22, r0 * 0.92, r0 * 0.58, 90, 90
+	ADDz tz * 0.22
+	CYLIND tz * 0.04, r0 * 0.95
+	ADDz tz * 0.04
+	CONE tz * 0.30, r0 * 0.58, r0 * 0.72, 90, 90
+	ADDz tz * 0.30
+	CYLIND tz * 0.06, r0 * 0.95
+	ADDz tz * 0.06
+	ADD -r0, -r0, 0
+	BLOCK legW, legW, sqH
+	DEL 9
+RETURN
+
+"sqleg":
+	ADD lx, ly, lz
+	PRISM_ 8, lh,
+		c, 0, 15,
+		legW - c, 0, 15,
+		legW, c, 15,
+		legW, legW - c, 15,
+		legW - c, legW, 15,
+		c, legW, 15,
+		0, legW - c, 15,
+		0, c, 15
+	DEL 1
+RETURN
+
+"board_y":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 6, bl,
+		0, 0, 15,
+		bw, 0, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15
+	DEL 2
+RETURN
+
+#2D
+! ===== 2D =====
+PROJECT2 3, 270, 2
+HOTSPOT2 0, 0
+HOTSPOT2 A, 0
+HOTSPOT2 A, B
+HOTSPOT2 0, B
+HOTSPOT2 A / 2, B / 2
+
+#PARAM
+VALUES "A" RANGE [0.40, 0.60]
+VALUES "B" RANGE [0.42, 0.60]
+VALUES "ZZYZX" RANGE [1.00, 1.40]
+VALUES "hSeat" RANGE [0.40, 0.50]
+VALUES "tSeat" RANGE [0.025, 0.05]
+VALUES "legW" RANGE [0.035, 0.06]
+VALUES "splW" RANGE [0.10, 0.22]
+VALUES "nSpind" RANGE [0, 2]
+VALUES "res" RANGE [6, 24]

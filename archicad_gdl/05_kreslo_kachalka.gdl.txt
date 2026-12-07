@@ -1,0 +1,237 @@
+Кресло-качалка — файл: kreslo_kachalka.gsm
+
+#PARAMS
+A|Длина|0.60|Ширина (по полозьям)
+B|Длина|1.00|Длина полозьев (габарит в плане)
+ZZYZX|Длина|1.08|Высота до верха шишечек
+hSeat|Длина|0.42|Высота сиденья в покое
+armH|Длина|0.64|Высота подлокотников
+seatD|Длина|0.48|Глубина сиденья
+legW|Длина|0.042|Сечение ножек и полозьев
+Rr|Длина|1.40|Радиус дуги полозьев (больше — плавнее качает)
+nBal|Целое|7|Количество точёных балясин в спинке
+bArms|Логический|Вкл|Подлокотники
+bCush|Логический|Вкл|Подушка на сиденье
+matFrame|Материал/Покрытие|Орех|Каркас, полозья, спинка
+matSeat|Материал/Покрытие|Орех|Сиденье (можно плетение)
+matCush|Материал/Покрытие|Ткань|Подушка
+res|Целое|10|Сегментов на окружность
+
+#3D
+! ===== Кресло-качалка (kreslo_kachalka) : 3D =====
+RESOL res
+c = legW * 0.15
+rh = 0.05                    ! высота полоза
+tSeat = 0.03
+armT = 0.03
+armW = 0.075
+hFin = 0.05
+apH = 0.07
+yF = 0.12                    ! перёд сиденья от носка полоза
+yR = yF + seatD              ! зад сиденья
+yc = yF + seatD * 0.55       ! точка касания пола
+zSB = hSeat - tSeat
+W = A - 2 * legW
+crS = 0.10                   ! гребень спинки
+crU = 0.04
+crT = 0.025
+zCr = ZZYZX - hFin - crS
+rlH = 0.05
+zRl = hSeat + 0.10
+yb = yR - legW / 2           ! ось спинки
+
+MATERIAL matFrame
+! --- полозья (дуга радиусом Rr) ---
+nR = 16
+FOR i = 1 TO 2
+	xr = 0
+	IF i = 2 THEN xr = A - legW
+	FOR k = 0 TO nR
+		yy = k * B / nR
+		zb = Rr - SQR(Rr * Rr - (yy - yc) * (yy - yc))
+		PUT 0 - zb, yy, 15
+	NEXT k
+	FOR k = nR TO 0 STEP -1
+		yy = k * B / nR
+		zb = Rr - SQR(Rr * Rr - (yy - yc) * (yy - yc))
+		PUT 0 - zb - rh, yy, 15
+	NEXT k
+	ADD xr, 0, 0
+	ROTy 90
+	PRISM_ NSP / 3, legW, GET(NSP)
+	DEL 2
+NEXT i
+
+! --- ножки стоят на полозьях ---
+yy = yF + legW / 2
+zFb = Rr - SQR(Rr * Rr - (yy - yc) * (yy - yc)) + rh - 0.005
+yy = yR - legW / 2
+zRb = Rr - SQR(Rr * Rr - (yy - yc) * (yy - yc)) + rh - 0.005
+zArm = armH - armT
+hFr = zSB
+IF bArms THEN hFr = zArm
+FOR i = 1 TO 2
+	lx = 0
+	IF i = 2 THEN lx = A - legW
+	ly = yF
+	lz = zFb
+	lh = hFr - zFb
+	GOSUB "sqleg"
+	ly = yR - legW
+	lz = zRb
+	lh = ZZYZX - hFin - zRb
+	GOSUB "sqleg"
+	! шишечка на задней стойке
+	ADD lx + legW / 2, yb, ZZYZX - hFin
+	CONE hFin * 0.35, legW * 0.30, legW * 0.22, 90, 90
+	ADDz hFin * 0.675
+	SPHERE hFin * 0.325
+	DEL 2
+	! боковая проножка
+	ADD lx + legW / 2, yF + legW, zSB * 0.45
+	ROTx -90
+	CYLIND seatD - 2 * legW, legW * 0.25
+	DEL 2
+NEXT i
+
+! --- царги ---
+zAp = zSB - apH
+ADD legW, yF + legW * 0.2, zAp
+BLOCK W, 0.02, apH
+DEL 1
+ADD legW, yR - legW * 0.2 - 0.02, zAp
+BLOCK W, 0.02, apH
+DEL 1
+ADD legW * 0.2, yF + legW, zAp
+BLOCK 0.02, seatD - 2 * legW, apH
+DEL 1
+ADD A - legW * 0.2 - 0.02, yF + legW, zAp
+BLOCK 0.02, seatD - 2 * legW, apH
+DEL 1
+
+! --- сиденье ---
+MATERIAL matSeat
+bx = 0
+by = yF
+bz = zSB
+bw = A
+bl = seatD - legW
+bt = tSeat
+bc = tSeat * 0.3
+GOSUB "board_y"
+
+! --- спинка: перекладина, арочный гребень, балясины ---
+MATERIAL matFrame
+ADD legW, yb - 0.012, zRl
+BLOCK W, 0.024, rlH
+DEL 1
+PUT 0, 0, 15
+PUT W, 0, 15
+FOR k = 0 TO 12
+	t = k / 12
+	PUT W * (1 - t), crS + crU * SIN(180 * t), 15
+NEXT k
+ADD legW, yb + crT / 2, zCr
+ROTx 90
+PRISM_ NSP / 3, crT, GET(NSP)
+DEL 2
+spH = zCr - zRl - rlH
+FOR k = 1 TO nBal
+	ADD legW + k * W / (nBal + 1), yb, zRl + rlH
+	CONE spH * 0.5, 0.009, 0.012, 90, 90
+	ADDz spH * 0.5
+	CONE spH * 0.5, 0.012, 0.009, 90, 90
+	DEL 2
+NEXT k
+
+! --- подлокотники ---
+IF bArms THEN
+	by = yF - 0.05
+	bz = zArm
+	bw = armW
+	bt = armT
+	bl = yR - by
+	bc = armT * 0.3
+	bx = 0
+	GOSUB "board_y"
+	bx = A - armW
+	GOSUB "board_y"
+ENDIF
+
+! --- подушка ---
+IF bCush THEN
+	MATERIAL matCush
+	bx = legW + 0.005
+	by = yF + 0.015
+	bz = hSeat
+	bw = A - 2 * legW - 0.01
+	bl = seatD - legW - 0.03
+	bt = 0.05
+	bc = 0.018
+	GOSUB "cush"
+ENDIF
+
+END
+
+"sqleg":
+	ADD lx, ly, lz
+	PRISM_ 8, lh,
+		c, 0, 15,
+		legW - c, 0, 15,
+		legW, c, 15,
+		legW, legW - c, 15,
+		legW - c, legW, 15,
+		c, legW, 15,
+		0, legW - c, 15,
+		0, c, 15
+	DEL 1
+RETURN
+
+"board_y":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 6, bl,
+		0, 0, 15,
+		bw, 0, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15
+	DEL 2
+RETURN
+
+"cush":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 8, bl,
+		bc, 0, 15,
+		bw - bc, 0, 15,
+		bw, bc, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15,
+		0, bc, 15
+	DEL 2
+RETURN
+
+#2D
+! ===== 2D =====
+PROJECT2 3, 270, 2
+HOTSPOT2 0, 0
+HOTSPOT2 A, 0
+HOTSPOT2 A, B
+HOTSPOT2 0, B
+HOTSPOT2 A / 2, B / 2
+
+#PARAM
+VALUES "A" RANGE [0.50, 0.75]
+VALUES "seatD" RANGE [0.40, 0.58]
+VALUES "B" RANGE [seatD + 0.25, 1.30]
+VALUES "ZZYZX" RANGE [0.90, 1.30]
+VALUES "hSeat" RANGE [0.36, 0.48]
+VALUES "armH" RANGE [hSeat + 0.15, 0.75]
+VALUES "legW" RANGE [0.035, 0.06]
+VALUES "Rr" RANGE [1.20, 3.00]
+VALUES "nBal" RANGE [3, 11]
+VALUES "res" RANGE [6, 24]

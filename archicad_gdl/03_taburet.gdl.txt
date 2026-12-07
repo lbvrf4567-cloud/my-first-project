@@ -1,0 +1,178 @@
+Табурет — файл: taburet.gsm
+
+#PARAMS
+A|Длина|0.36|Ширина (для круглого — диаметр = меньшее из A и B)
+B|Длина|0.36|Глубина
+ZZYZX|Длина|0.46|Высота (0.46 обычный, 0.65-0.75 барный)
+tTop|Длина|0.04|Толщина сиденья
+legW|Длина|0.042|Диаметр ножки
+splay|Угол|6|Развал ножек, градусы
+bRound|Логический|Вкл|Круглое сиденье (выкл — квадратное)
+bWoven|Логический|Выкл|Плетёное сиденье (берётся matWeave)
+matLeg|Материал/Покрытие|Сосна|Ножки и царги
+matTop|Материал/Покрытие|Дуб|Деревянное сиденье
+matWeave|Материал/Покрытие|Плетение/ротанг|Плетёное сиденье
+res|Целое|12|Сегментов на окружность
+
+#3D
+! ===== Табурет (taburet) : 3D =====
+RESOL res
+cx = A / 2
+cy = B / 2
+hL = ZZYZX - tTop                 ! высота ножек
+L = hL / COS(splay)               ! длина наклонной ножки
+spl = hL * TAN(splay) / SQR(2)    ! смещение верха ножки по X и по Y
+r0 = legW / 2
+IF bRound THEN
+	R = MIN(A, B) / 2
+	dxb = R * 0.62
+	dyb = dxb
+ELSE
+	dxb = A / 2 - legW * 0.9
+	dyb = B / 2 - legW * 0.9
+ENDIF
+
+! --- 4 точёные ножки с развалом ---
+MATERIAL matLeg
+FOR i = 1 TO 4
+	IF i = 1 THEN
+		sx = 1
+		sy = 1
+		phi = 225
+	ENDIF
+	IF i = 2 THEN
+		sx = -1
+		sy = 1
+		phi = 315
+	ENDIF
+	IF i = 3 THEN
+		sx = -1
+		sy = -1
+		phi = 45
+	ENDIF
+	IF i = 4 THEN
+		sx = 1
+		sy = -1
+		phi = 135
+	ENDIF
+	ADD cx + sx * dxb, cy + sy * dyb, 0
+	ROTz phi
+	ROTy splay
+	GOSUB "leg"
+	DEL 3
+NEXT i
+
+! --- проножки на разной высоте (как у настоящих) ---
+rR = legW * 0.28
+z1 = hL * 0.30
+ee = spl * z1 / hL
+FOR j = 1 TO 2
+	sy = 2 * j - 3
+	ADD cx - dxb + ee, cy + sy * (dyb - ee), z1
+	ROTy 90
+	CYLIND 2 * (dxb - ee), rR
+	DEL 2
+NEXT j
+z2 = hL * 0.40
+ee = spl * z2 / hL
+FOR j = 1 TO 2
+	sx = 2 * j - 3
+	ADD cx + sx * (dxb - ee), cy - dyb + ee, z2
+	ROTx -90
+	CYLIND 2 * (dyb - ee), rR
+	DEL 2
+NEXT j
+
+! --- сиденье ---
+IF bWoven THEN
+	MATERIAL matWeave
+ELSE
+	MATERIAL matTop
+ENDIF
+IF bRound THEN
+	ch = tTop * 0.3
+	ADD cx, cy, hL
+	CONE ch, R - ch, R, 90, 90
+	ADDz ch
+	CYLIND tTop - 2 * ch, R
+	ADDz tTop - 2 * ch
+	CONE ch, R, R - ch, 90, 90
+	DEL 3
+ELSE
+	bx = 0
+	by = 0
+	bz = hL
+	bw = A
+	bl = B
+	bt = tTop
+	IF bWoven THEN
+		bc = tTop * 0.35
+		GOSUB "cush"
+	ELSE
+		bc = tTop * 0.25
+		GOSUB "board_y"
+	ENDIF
+ENDIF
+
+END
+
+"leg":
+	CYLIND L * 0.05, r0 * 0.75
+	ADDz L * 0.05
+	CONE L * 0.25, r0 * 0.75, r0 * 1.0, 90, 90
+	ADDz L * 0.25
+	CYLIND L * 0.04, r0 * 1.1
+	ADDz L * 0.04
+	CONE L * 0.20, r0 * 1.0, r0 * 0.70, 90, 90
+	ADDz L * 0.20
+	CYLIND L * 0.03, r0 * 0.95
+	ADDz L * 0.03
+	CONE L * 0.43, r0 * 0.70, r0 * 0.85, 90, 90
+	DEL 5
+RETURN
+
+"board_y":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 6, bl,
+		0, 0, 15,
+		bw, 0, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15
+	DEL 2
+RETURN
+
+"cush":
+	ADD bx, by + bl, bz
+	ROTx 90
+	PRISM_ 8, bl,
+		bc, 0, 15,
+		bw - bc, 0, 15,
+		bw, bc, 15,
+		bw, bt - bc, 15,
+		bw - bc, bt, 15,
+		bc, bt, 15,
+		0, bt - bc, 15,
+		0, bc, 15
+	DEL 2
+RETURN
+
+#2D
+! ===== 2D =====
+PROJECT2 3, 270, 2
+HOTSPOT2 0, 0
+HOTSPOT2 A, 0
+HOTSPOT2 A, B
+HOTSPOT2 0, B
+HOTSPOT2 A / 2, B / 2
+
+#PARAM
+VALUES "A" RANGE [0.26, 0.60]
+VALUES "B" RANGE [0.26, 0.60]
+VALUES "ZZYZX" RANGE [0.30, 0.80]
+VALUES "tTop" RANGE [0.025, 0.06]
+VALUES "legW" RANGE [0.03, 0.06]
+VALUES "splay" RANGE [0, 8]
+VALUES "res" RANGE [6, 24]
